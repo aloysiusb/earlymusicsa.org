@@ -116,6 +116,9 @@ needs that.
   submissions and the newsletter. Before any mailbox move, give it a Purelymail
   user or a forwarding rule to `lprovence@sbcglobal.net` (her preference: mail
   forwarded to sbcglobal, no Mail-program setup).
+- **`info@` forwarding live** (2026-11-04). Purelymail routing rule, exact
+  address `info@earlymusicsa.org` → `lprovence@sbcglobal.net`. Cloudflare MX
+  confirmed as the only MX. Full picture in "Email as it actually is".
 - **Gmail connector note.** On 2026-10-29 the connected Gmail was
   `accounts@evergreenzerowaste.com`, so mail sent to Leslie went from that
   address signed "Virginia Payson". Check which account is connected before
@@ -743,6 +746,58 @@ resolve to that box, so AutoSSL will fail for them and reissue without them.
 The `mail.` name still resolves there and should survive — but check webmail
 still loads clean shortly after 2026-11-08, because if the renewal fails
 outright every mail client starts throwing certificate warnings at once.
+
+## Email as it actually is (checked 2026-11-04)
+
+Read this before touching anything mail-related. Leslie is in cancer treatment
+and must not be asked to do anything. Nobody else can see her sbcglobal inbox.
+
+**Where things live**
+
+| What | Where |
+|---|---|
+| DNS for earlymusicsa.org | Cloudflare, account `perryaloysius@gmail.com` (nameservers elle/renan.ns.cloudflare.com) |
+| Mail hosting | Purelymail, admin login `earlymusicsa@purelymail.com`, purelymail.com/manage |
+| Website + contact form | Render (do not touch it for mail work) |
+| Bluehost | **cancelled** 2026-10-29 |
+
+Both dashboards were signed in in the owner's Chrome. Claude in Chrome had two
+browsers connected on 2026-11-04, and only "Browser 1" was signed in. Run
+`list_connected_browsers`, pick the signed-in one with `select_browser`, and
+only then ask the owner to sign in.
+
+**Inbound mail path**
+
+- Cloudflare MX: one record, `mailserver.purelymail.com`, priority 10, DNS only.
+- Purelymail Routing page: one rule, **exact address**
+  `info@earlymusicsa.org` → `lprovence@sbcglobal.net`. No catch-all, on purpose
+  (see the warning in the runbook below).
+- Test sent 2026-11-04 to info@ from the connected Gmail, which was
+  `accounts@evergreenzerowaste.com`. No bounce came back. We can't see whether it
+  reached her inbox. If it went astray, it is in her Spam/Bulk folder, where the
+  form notices also landed at first.
+
+**Outbound (contact form):** Render sends through `smtp.purelymail.com` as
+`volunteer@earlymusicsa.org` to `MAIL_TO=lprovence@sbcglobal.net` (see Status,
+2026-10-29).
+
+**Leftovers in the Cloudflare zone, not fixed yet:**
+- The SPF TXT is still the Bluehost one
+  (`v=spf1 ip4:162.241.253.117 a mx include:websitewelcome.com ~all`). It should be
+  Purelymail's value (take it from Purelymail's domain page, probably
+  `v=spf1 include:_spf.purelymail.com ~all`). It doesn't block incoming or
+  forwarded mail, but it makes mail *sent as* @earlymusicsa.org, including the
+  form notices, more likely to land in spam.
+- The A records for `mail.`, `webmail.`, `cpanel.`, `ftp.`, `autoconfig.`,
+  `autodiscover.`, `webdisk.` and `whm.` still point at 162.241.253.117 (dead
+  Bluehost), along with the `imap.`/`pop.`/`smtp.` CNAMEs, the
+  `_autodiscover._tcp` SRV and the `default._domainkey` TXT. All dead weight.
+
+**If someone says "info@ mail isn't arriving":** check in this order. (1) MX for
+earlymusicsa.org still shows only Purelymail. (2) The Purelymail routing rule
+still exists. (3) A test to info@ from an outside account either bounces or
+doesn't. A bounce names the reason. No bounce means sbcglobal accepted it, so
+look in her Spam folder before changing any configuration.
 
 ## Leaving Bluehost — the runbook
 
