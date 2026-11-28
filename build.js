@@ -796,7 +796,9 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   await copyFile('assets/style.css', path.join(OUT, 'style.css'));
   // The volunteer tools: not linked from the public nav, but served alongside.
-  for (const f of ['admin.html', 'admin.css', 'admin.js', 'submit.js', 'guide.html']) {
+  // googledf8e…html proves to Google Search Console that we own the site; keep it.
+  for (const f of ['admin.html', 'admin.css', 'admin.js', 'submit.js', 'guide.html',
+    'googledf8e93d0cd9865c1.html']) {
     await copyFile(path.join('assets', f), path.join(OUT, f));
   }
 
