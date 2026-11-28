@@ -30,6 +30,7 @@ import {
 } from './db.js';
 import { notify, submissionNotice, messageNotice, mailConfigured, mailConfig } from './mailer.js';
 import { take, clientKey, waitInWords } from './ratelimit.js';
+import { makeCounter } from './visits.js';
 
 const ROOT = path.resolve('dist');
 const PORT = Number(process.argv[2] || process.env.PORT || 4173);
@@ -42,6 +43,20 @@ const UPLOAD_DIR = process.env.UPLOAD_DIR
   || path.join(path.dirname(process.env.DB_PATH || '.'), 'uploads');
 
 const db = openDb();
+const visits = makeCounter(db);
+
+/**
+ * The visitor's own address, used only to tell visitors apart in the daily
+ * count (hashed with a daily salt, never stored). Leftmost forwarded entry,
+ * unlike the rate limiter: here a forged value can only add a visitor, never
+ * lock anybody out.
+ */
+function visitorAddress(req) {
+  const cf = req.headers['cf-connecting-ip'];
+  if (cf) return String(cf).trim();
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.socket?.remoteAddress || '';
+}
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -477,6 +492,11 @@ async function handleApi(req, res, url) {
     return true;
   }
 
+  if (req.method === 'GET' && pathname === '/api/visits') {
+    json(res, 200, { ok: true, ...visits.report(url.searchParams.get('days')) });
+    return true;
+  }
+
   if (req.method === 'GET' && pathname === '/api/messages') {
     json(res, 200, { ok: true, messages: listMessages(db, 0) });
     return true;
@@ -644,6 +664,7 @@ async function serveStatic(req, res, url) {
   }
 
   const ext = path.extname(file);
+  if (ext === '.html') visits.record(req, url.pathname, visitorAddress(req));
   res.writeHead(200, {
     ...BASE_HEADERS,
     'content-type': TYPES[ext] || 'application/octet-stream',

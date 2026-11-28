@@ -44,6 +44,7 @@
     <button role="tab" aria-selected="false" data-panel="p-messages">Messages <span class="count" id="c-messages">0</span></button>
     <button role="tab" aria-selected="false" data-panel="p-edit">Edit events</button>
     <button role="tab" aria-selected="false" data-panel="p-all">All events</button>
+    <button role="tab" aria-selected="false" data-panel="p-visits">Visitors</button>
     <button role="tab" aria-selected="false" data-panel="p-style">Style</button>
   </nav>
 
@@ -85,6 +86,32 @@
       <button class="ghost" type="button" id="all-csv">Download as a spreadsheet</button>
     </p>
     <div id="all-wrap" class="table-wrap"></div>
+  </section>
+
+  <section id="p-visits" class="admin-panel" hidden>
+    <p class="muted">How many people opened the site each day (San Antonio
+    time), which pages they read, and which websites sent them. Search engines
+    and other robots are left out. No cookies, and nothing that identifies
+    anybody is kept.</p>
+    <p class="field">
+      <label for="visits-range">Show</label>
+      <select id="visits-range">
+        <option value="7">The last 7 days</option>
+        <option value="30" selected>The last 30 days</option>
+        <option value="90">The last 90 days</option>
+        <option value="365">The last year</option>
+      </select>
+    </p>
+    <p class="visits-summary" id="visits-summary">Loading&hellip;</p>
+    <div class="visits-grid">
+      <div class="table-wrap"><table class="data" id="visits-days"></table></div>
+      <div>
+        <h3 class="visits-h">Most-read pages</h3>
+        <div class="table-wrap"><table class="data" id="visits-pages"></table></div>
+        <h3 class="visits-h">Websites that sent people here</h3>
+        <div class="table-wrap"><table class="data" id="visits-refs"></table></div>
+      </div>
+    </div>
   </section>
 
   <section id="p-style" class="admin-panel" hidden>

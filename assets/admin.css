@@ -300,3 +300,14 @@ table.data thead th button:focus-visible { outline: 2px solid var(--gold, #b08d3
 table.data tbody tr:hover { background: rgba(0, 0, 0, 0.025); }
 table.data td.nowrap { white-space: nowrap; }
 table.data .muted { font-size: 13px; }
+
+/* Visitors tab */
+.visits-summary { font-size: 18px; margin: 4px 0 16px; }
+.visits-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.visits-grid > * { min-width: 0; }
+.visits-h { font-size: 16px; margin: 0 0 8px; }
+.visits-h:not(:first-child) { margin-top: 24px; }
+#p-visits table.data thead th { padding: 10px 12px; font-weight: 700; }
+table.data td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.data td.bar-cell { width: 35%; vertical-align: middle; }
+table.data .bar { display: block; height: 10px; width: var(--w, 0%); border-radius: 5px; background: var(--gold, #b08d3f); }

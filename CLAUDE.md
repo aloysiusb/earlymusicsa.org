@@ -129,6 +129,20 @@ needs that.
   now says to paste into the box marked **Admin token**, matching what
   `admin.html` actually labels it; it previously said "admin password", which is
   the kind of small mismatch that produces a phone call.
+- **Visitor count** (2026-11-27). Leslie asked whether a public-radio spot for
+  Gerald Self's Nov 15 concert brought people to the site; there was no way to
+  tell (Render only gives raw request totals, bots and images included, and its
+  request logs and per-path metrics came back empty for this service). Now
+  `visits.js` counts real page views: GET of a public `.html` page from a
+  browser, robots/uptime checks/prefetches and `/admin.html`, `/guide.html`
+  left out. Stored per San Antonio day: views per path, distinct visitors, and
+  referring site host. **No IP, no cookie, nothing identifying is stored**;
+  visitors are told apart by a hash with an in-memory salt that changes daily
+  (a restart can count a returning visitor twice that day). Admin route
+  `GET /api/visits?days=30`; shown on the **Visitors** tab of /admin.html and
+  explained in the guide. Counting starts at deploy; nothing before it.
+- **Home page still lists past concerts as "Upcoming"** (noticed 2026-11-27:
+  Nov 6 and Nov 15 still shown after both had passed). Not fixed yet.
 - **Still to do:** search, and filtering by type/venue/organizer.
 
 ## Roadmap — the volunteer tools
@@ -263,6 +277,9 @@ Everything in it is something that changes at runtime:
   as overrides rather than rewritten into the export. See "Editing events".
 - **`geocache`** — venue coordinates already looked up, so Nominatim is asked
   once per address and never again.
+- **`visit_days`, `page_views`, `visit_referrers`** — the visitor count
+  (`visits.js`, created by its own `migrateVisits`). Counts only; nothing that
+  identifies a person.
 
 `db.js` runs a `migrate()` on open. **`CREATE TABLE IF NOT EXISTS` does not add
 a column to a table that already exists** — that is how a live database gets a
@@ -315,6 +332,8 @@ Four tabs:
   a "dealt with" button.
 - **Edit events** — search the archive, open an event, change whatever needs
   changing. Described in full below.
+- **Visitors** — people per day, most-read pages and referring sites, for 7,
+  30, 90 or 365 days (`GET /api/visits`).
 - **Style** — the design tokens, grouped as Colours / Type / Layout. Native
   `<input type="color">` swatches beside a text field, following the reference
   panel in `The-Lemmon-Dociere`; no raw HSL sliders. Typing previews live on the

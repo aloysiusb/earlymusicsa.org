@@ -81,6 +81,7 @@
         p.hidden = p.id !== btn.dataset.panel;
       });
       if (btn.dataset.panel === 'p-all') loadAllEvents();
+      if (btn.dataset.panel === 'p-visits') loadVisits();
     });
   });
 
@@ -591,6 +592,50 @@
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
+
+  /* -------------------------------------------------------------- visitors -- */
+
+  var DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function niceDay(iso) {
+    var d = new Date(iso + 'T12:00:00Z');
+    return DAY_NAMES[d.getUTCDay()] + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate();
+  }
+
+  function pageName(p) {
+    if (p === '/') return 'Home page';
+    return p.replace(/^\//, '').replace(/\.html$/, '').replace(/^events\//, 'Event: ').replace(/-/g, ' ');
+  }
+
+  function loadVisits() {
+    api('/api/visits?days=' + encodeURIComponent($('visits-range').value)).then(function (d) {
+      if (!d || !d.ok) { $('visits-summary').textContent = 'Could not load the visitor count.'; return; }
+      var days = d.days || [];
+      var people = 0, views = 0, max = 1;
+      days.forEach(function (r) { people += r.visitors; views += r.views; if (r.visitors > max) max = r.visitors; });
+      $('visits-summary').innerHTML = '<strong>' + people + '</strong> ' + (people === 1 ? 'visitor' : 'visitors') +
+        ', <strong>' + views + '</strong> ' + (views === 1 ? 'page' : 'pages') + ' read' + (d.countingSince ? ' &middot; counting since ' + esc(niceDay(d.countingSince)) : ' &middot; nothing counted yet');
+
+      $('visits-days').innerHTML = '<thead><tr><th>Day</th><th>Visitors</th><th>Pages</th><th aria-hidden="true"></th></tr></thead><tbody>' +
+        days.slice().reverse().map(function (r) {
+          return '<tr><td>' + esc(niceDay(r.day)) + '</td><td class="num">' + r.visitors + '</td><td class="num">' + r.views +
+            '</td><td class="bar-cell" aria-hidden="true"><span class="bar" style="--w:' + Math.round(100 * r.visitors / max) + '%"></span></td></tr>';
+        }).join('') + '</tbody>';
+
+      $('visits-pages').innerHTML = '<thead><tr><th>Page</th><th>Reads</th></tr></thead><tbody>' +
+        ((d.pages || []).map(function (r) {
+          return '<tr><td><a href="' + esc(r.path) + '" target="_blank" rel="noopener">' + esc(pageName(r.path)) + '</a></td><td class="num">' + r.views + '</td></tr>';
+        }).join('') || '<tr><td colspan="2" class="muted">None yet.</td></tr>') + '</tbody>';
+
+      $('visits-refs').innerHTML = '<thead><tr><th>Website</th><th>Visits</th></tr></thead><tbody>' +
+        ((d.referrers || []).map(function (r) {
+          return '<tr><td>' + esc(r.host) + '</td><td class="num">' + r.views + '</td></tr>';
+        }).join('') || '<tr><td colspan="2" class="muted">None yet. People who type the address in or follow a link in an email show up as plain visitors.</td></tr>') + '</tbody>';
+    });
+  }
+
+  $('visits-range').addEventListener('change', loadVisits);
 
   /* ------------------------------------------------------------------ boot -- */
 
