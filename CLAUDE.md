@@ -141,6 +141,16 @@ needs that.
   (a restart can count a returning visitor twice that day). Admin route
   `GET /api/visits?days=30`; shown on the **Visitors** tab of /admin.html and
   explained in the guide. Counting starts at deploy; nothing before it.
+- **Google Analytics did not carry over; Search Console added** (2026-11-28).
+  The WordPress site had Google Analytics through the Site Kit plugin (tag
+  `GT-K8MQVDP`, visible in `cache/*.html`); the rebuild never included it, so
+  Analytics has had nothing since the August cutover. Google Search Console
+  is now verified for `https://www.earlymusicsa.org/` (URL-prefix property,
+  under the webmaster's own Google account) with the file
+  `assets/googledf8e93d0cd9865c1.html`, copied into dist/ by build.js.
+  **Never delete that file** or verification is lost. Search Console shows
+  Google searches and clicks to the site going back months, which is how to
+  answer "did the radio spot bring people" for dates before the visitor count.
 - **Home page still lists past concerts as "Upcoming"** (noticed 2026-11-27:
   Nov 6 and Nov 15 still shown after both had passed). Not fixed yet.
 - **Still to do:** search, and filtering by type/venue/organizer.
